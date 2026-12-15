@@ -1,0 +1,64 @@
+# Full experiment matching the proposal (SPY + 10 large caps, 2000-2025,
+# OOS from 2008, horizons 1/5/22). Expect this to take a while: see README.
+seed: 42
+n_jobs: 4
+data:
+  source: yfinance          # yfinance | cache | synthetic
+  start: "1999-06-01"       # extra months so features are warm by Jan 2000
+  end: "2025-12-31"
+  index_asset: SPY
+  assets: [SPY, AAPL, MSFT, JPM, XOM, JNJ, PG, WMT, GE, HD, T]
+  vix_ticker: "^VIX"
+  fred: {dgs10: DGS10, term_spread: T10Y2Y, credit_spread: BAA10Y}
+  fomc_path: data/fomc_dates.csv
+  raw_dir: data/raw
+  rv_override_path: null    # optional CSV (date,asset,rv) e.g. 5-min RV from WRDS/TAQ
+features:
+  rv_estimator: garman_klass   # or parkinson (robustness check)
+  n_return_lags: 5
+  volume_detrend_window: 252
+  macro_lag: 1
+horizons: [1, 5, 22]
+evaluation:
+  test_start: "2008-01-01"
+  min_train: 1000
+  tune_every: 12            # refit monthly, re-tune hyperparameters every N refits (1 = every month)
+  inner_folds: 3
+  inner_val_size: 126
+  bias_correction: true     # smearing correction when mapping log forecasts to variance
+  garch_rescale: true       # rescale GARCH variance to the range-based proxy's scale
+  regime_window: 1260
+  regime_min_periods: 252
+  regime_quantiles: [0.3333333, 0.6666667]
+  mcs_alpha: 0.10
+  mcs_boot: 1000
+  episodes:
+    "2008-09": ["2008-09-01", "2009-06-30"]
+    "2020":    ["2020-02-01", "2020-06-30"]
+    "2022":    ["2022-01-01", "2022-12-31"]
+    "2020_shock": ["2020-02-01", "2020-04-30"]   # robustness slice: the initial COVID crash only (overlaps "2020")
+models:
+  baselines: [rw, exp_mean, garch, gjr_garch, har, har_x]
+  ml: [ridge, lasso, enet, rf, gbm, mlp]   # add "lstm" for the stretch goal
+  ml_feature_sets: [full, har]
+  ablation_models: [enet, gbm]
+  ablation_ladder: [har, har_ret, har_ret_vix, har_ret_vix_macro, full]
+  gbm_backend: auto         # auto | lightgbm | xgboost | sklearn
+  mlp_backend: auto         # auto | torch | sklearn
+  rf_n_estimators: 100
+wrds:                        # only used by `volreg wrds-rv` (see src/volreg/wrds_rv.py; verify names in WRDS)
+  username: null
+  table_pattern: "taqm_{yyyy}.ctm_{yyyymmdd}"
+  sym_col: sym_root
+  suffix_col: sym_suffix
+  time_col: time_m
+  price_col: price
+  corr_col: tr_corr
+  corr_ok: "'00'"
+  freq_minutes: 5
+  min_bins: 40
+  out_csv: data/rv_5min.csv
+robustness:                  # matched-sample Garman-Klass vs intraday-RV comparison
+  rv_path: data/rv_5min.csv
+  assets: [SPY]              # add more tickers here if you also pull their RV
+  min_train: 750             # matched sample starts where intraday data start, so allow a shorter first window

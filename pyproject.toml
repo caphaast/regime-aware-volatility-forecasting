@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "volreg"
+version = "0.1.0"
+description = "Regime-dependent comparison of GARCH, HAR and ML models for volatility forecasting (CS6140 mini project)"
+requires-python = ">=3.10"
+dependencies = [
+  "numpy", "pandas", "scipy", "scikit-learn", "arch", "matplotlib",
+  "pyarrow", "pyyaml", "joblib", "tabulate",
+]
+
+[project.optional-dependencies]
+ml = ["lightgbm", "xgboost", "torch"]
+data = ["yfinance"]
+dev = ["pytest"]
+
+[project.scripts]
+volreg = "volreg.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

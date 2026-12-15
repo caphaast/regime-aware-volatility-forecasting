@@ -1,0 +1,15 @@
+# Quick sanity run: 3 assets, fewer models, annual refits are NOT used (still monthly) but
+# cheaper grids and one horizon subset.
+n_jobs: 3
+data:
+  assets: [SPY, AAPL, JPM]
+horizons: [1, 22]
+evaluation:
+  tune_every: 24
+  mcs_boot: 300
+models:
+  baselines: [rw, exp_mean, garch, har, har_x]
+  ml: [ridge, enet, gbm]
+  ml_feature_sets: [full, har]
+  ablation_models: [enet, gbm]
+  rf_n_estimators: 100

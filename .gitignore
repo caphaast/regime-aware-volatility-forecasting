@@ -1,0 +1,53 @@
+
+# macOS
+.DS_Store
+__MACOSX/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+.ipynb_checkpoints/
+build/
+dist/
+
+# Virtual environments
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# Credentials
+.pgpass
+.netrc
+*.pem
+
+# Raw and proprietary financial data
+/data/raw/*
+!/data/raw/.gitkeep
+/data/rv_5min.csv
+
+# Large generated experiment files
+*.parquet
+*.pkl
+*.joblib
+*.pt
+*.pth
+
+# Experiment outputs
+/results/*
+!/results/.gitkeep
+!/results/main/
+
+/results/main/*
+!/results/main/summary.md
+!/results/main/config_used.yaml
+!/results/main/tables/
+!/results/main/figures/
+!/results/main/interpretation/
+
+# IDE settings
+.vscode/
+.idea/
